@@ -1,4 +1,29 @@
 {
-    "version": "2.0",
-    "telemetryMode": "OpenTelemetry"
+  "version": "2.0",
+  "telemetryMode": "OpenTelemetry",
+  "logging": {
+    "logLevel": {
+      "default": "Information",
+      "Host.Results": "Information",
+      "Function": "Information",
+      "Azure.Core": "Warning"
+    }
+  },
+  "extensions": {
+    // QUEUE-BASED LOAD LEVELING: these settings are the throttle between the order queues and Cosmos DB.
+    // Per instance the host processes at most batchSize + newBatchThreshold = 16 + 8 = 24 messages at the
+    // same time. Total throughput = 24 x number of instances (Flex Consumption: capped by maximumInstanceCount
+    // in Bicep). A peak of orders makes the queue longer, not the database slower.
+    "queues": {
+      "batchSize": 16,
+      "newBatchThreshold": 8,
+      // at-least-once delivery: after 5 failed attempts a message goes to "<queue>-poison" for inspection
+      "maxDequeueCount": 5,
+      // back-off before a failed message is retried (e.g. ship message that arrives before its order exists)
+      "visibilityTimeout": "00:00:10",
+      // how long an idle queue waits between polls (max); keeps polling cost low when there is no traffic
+      "maxPollingInterval": "00:00:02",
+      "messageEncoding": "base64"
+    }
+  }
 }

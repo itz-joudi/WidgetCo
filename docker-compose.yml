@@ -18,10 +18,14 @@ services:
     volumes: ["sql-data:/var/opt/mssql"]
 
   # Cosmos DB for NoSQL (orders, read model, reviews). HTTPS because the .NET SDK does not support HTTP mode.
-  # Data Explorer: http://localhost:1234
+  # It serves your (already trusted) ASP.NET dev certificate, exported by scripts/setup-dev-cert.ps1, so the
+  # Functions host can connect without trusting any extra root certificate. Data Explorer: http://localhost:1234
   cosmos:
     image: mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-latest
-    command: ["--protocol", "https"]
+    command: ["--protocol", "https", "--explorer-protocol", "http", "--cert-path", "/certs/cosmos-emulator.pfx"]
+    environment:
+      CERT_SECRET: ${COSMOS_CERT_PASSWORD:?Run ./scripts/setup-dev-cert.ps1 first}
+    volumes: ["./.certs:/certs:ro"]
     ports: ["8081:8081", "1234:1234"]
 
 volumes:

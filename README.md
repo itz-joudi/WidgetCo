@@ -18,6 +18,8 @@ Proof of concept for the *Cloud Databases* course (Assignment I). A C# Web API p
 ```powershell
 copy .env.example .env                                           # then set a strong SA_PASSWORD
 copy src\WidgetCo.Functions\local.settings.example.json src\WidgetCo.Functions\local.settings.json
+dotnet dev-certs https --trust                                   # once per machine
+./scripts/setup-dev-cert.ps1                                     # Cosmos emulator serves the trusted dev cert
 docker compose up -d                                             # Azurite, SQL Server, Cosmos emulator
 dotnet tool restore                                              # dotnet-ef (local tool)
 ./scripts/set-dev-secrets.ps1                                    # local connection strings -> user-secrets
@@ -39,6 +41,6 @@ On its first start in Development the API applies the SQL migration (with seed d
 | M0 Scaffolding | ✅ |
 | M1 Domain + Application + unit tests (117 tests) | ✅ |
 | M2 Infrastructure + API (136 tests) | ✅ |
-| M3 Azure Functions | ⏳ |
+| M3 Azure Functions (147 tests, end-to-end verified locally) | ✅ |
 | M4 Azure deployment + RU measurements | ⏳ |
 | M5 Documentation + demo | ⏳ |

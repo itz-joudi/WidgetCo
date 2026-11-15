@@ -492,3 +492,4 @@ local.settings.json
 *.pfx
 *.pem
 appsettings.*.local.json
+.certs/

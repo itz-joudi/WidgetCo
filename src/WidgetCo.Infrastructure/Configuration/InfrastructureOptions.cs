@@ -24,13 +24,19 @@ public sealed class CosmosOptions
     /// <summary>Local emulator only. In Azure we use <see cref="AccountEndpoint"/> + managed identity.</summary>
     public string? ConnectionString { get; set; }
     public string? AccountEndpoint { get; set; }
-    public string DatabaseName { get; set; } = "widgetco";
+    /// <summary>Also used as a constant by the change-feed trigger attribute (attributes need compile-time values).</summary>
+    public const string DefaultDatabaseName = "widgetco";
+
+    public string DatabaseName { get; set; } = DefaultDatabaseName;
 
     /// <summary>Shared database throughput. 1000 RU/s = exactly the free-tier allowance (no cost).</summary>
     public int DatabaseThroughput { get; set; } = 1000;
 
-    /// <summary>ONLY for the local emulator, which uses a self-signed certificate. Never true in Azure.</summary>
-    public bool DisableServerCertificateValidation { get; set; }
+    /// <summary>
+    /// Local emulator: gateway mode against a single endpoint. TLS is still validated: the emulator serves the
+    /// trusted ASP.NET dev certificate (scripts/setup-dev-cert.ps1). Never true in Azure.
+    /// </summary>
+    public bool UseEmulator { get; set; }
 
     internal void Read(IConfiguration c)
     {
@@ -38,7 +44,7 @@ public sealed class CosmosOptions
         AccountEndpoint = c[$"{Section}:AccountEndpoint"];
         DatabaseName = c[$"{Section}:DatabaseName"] ?? DatabaseName;
         if (int.TryParse(c[$"{Section}:DatabaseThroughput"], out var ru)) DatabaseThroughput = ru;
-        DisableServerCertificateValidation = bool.TryParse(c[$"{Section}:DisableServerCertificateValidation"], out var d) && d;
+        UseEmulator = bool.TryParse(c[$"{Section}:UseEmulator"], out var e) && e;
     }
 }
 

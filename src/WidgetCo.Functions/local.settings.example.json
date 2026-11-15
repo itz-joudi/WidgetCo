@@ -2,6 +2,14 @@
   "IsEncrypted": false,
   "Values": {
     "AzureWebJobsStorage": "UseDevelopmentStorage=true",
-    "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated"
+    "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+
+    "Storage__ConnectionString": "UseDevelopmentStorage=true",
+    "Cosmos__ConnectionString": "AccountEndpoint=https://localhost:8081/;AccountKey=<public Cosmos emulator key, see scripts/set-dev-secrets.ps1>;",
+    "Cosmos__DatabaseName": "widgetco",
+    "Cosmos__UseEmulator": "true",
+
+    "CosmosDb": "AccountEndpoint=https://localhost:8081/;AccountKey=<public Cosmos emulator key, see scripts/set-dev-secrets.ps1>;",
+    "AzureFunctionsJobHost__extensions__cosmosDB__connectionMode": "Gateway"
   }
 }

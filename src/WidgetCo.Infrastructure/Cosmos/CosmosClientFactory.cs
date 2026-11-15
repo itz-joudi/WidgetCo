@@ -22,16 +22,12 @@ internal static class CosmosClientFactory
             CustomHandlers = { new RequestChargeLoggingHandler(loggerFactory.CreateLogger<RequestChargeLoggingHandler>()) },
         };
 
-        if (options.DisableServerCertificateValidation)
+        if (options.UseEmulator)
         {
-            // Local emulator only: self-signed certificate, gateway mode, single endpoint.
+            // Local emulator only: it supports gateway mode on a single endpoint. Certificates are still validated.
             // In Azure the default DIRECT mode is used (TCP straight to the replicas: lower latency).
             clientOptions.ConnectionMode = ConnectionMode.Gateway;
             clientOptions.LimitToEndpoint = true;
-            clientOptions.HttpClientFactory = () => new HttpClient(new HttpClientHandler
-            {
-                ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator,
-            });
         }
 
         if (!string.IsNullOrWhiteSpace(options.ConnectionString))
