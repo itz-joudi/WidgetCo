@@ -57,6 +57,9 @@ docker-compose.yml          Azurite, SQL Server, Cosmos DB emulator
 | Azure CLI | only needed to deploy | `az --version` |
 | VS Code (optional) | with the recommended extensions: C# Dev Kit, Azure Functions, REST Client | |
 
+Clone the repository to a **short path** such as `C:\src\WidgetCo`: the Functions build creates deeply nested
+folders, and Windows' 260-character path limit then breaks the build (`MSB3030: Could not copy the file`).
+
 The setup scripts are PowerShell. If Windows refuses to run them ("running scripts is disabled on this system"),
 allow local scripts once for your user: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 
@@ -114,6 +117,7 @@ and click **Send Request** on each request from top to bottom: browse products, 
 | Problem | Fix |
 |---|---|
 | `docker compose` says `SA_PASSWORD` or `COSMOS_CERT_PASSWORD` is not set | Steps 1 and 3 were skipped |
+| Build error `MSB3030: Could not copy the file ... WorkerExtensions ...` | The repository path is too long; clone it to a short path like `C:\src\WidgetCo` |
 | SQL Server container stops right after starting | The `SA_PASSWORD` in `.env` is too weak; change it, then `docker compose up -d` and run step 5 again |
 | Port 10000 already in use | Another Azurite is running (e.g. from Visual Studio); stop it, or remove the `azurite` service from `docker-compose.yml` |
 | API fails at startup with a connection error | The emulators are not ready yet (Cosmos needs ~30 s); start the API again |
