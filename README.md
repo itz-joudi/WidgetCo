@@ -42,5 +42,5 @@ On its first start in Development the API applies the SQL migration (with seed d
 | M1 Domain + Application + unit tests (117 tests) | ✅ |
 | M2 Infrastructure + API (136 tests) | ✅ |
 | M3 Azure Functions (147 tests, end-to-end verified locally) | ✅ |
-| M4 Azure deployment + RU measurements | ⏳ |
+| M4 Azure deployment + RU measurements (Italy North, see docs/MEASUREMENTS.md) | ✅ |
 | M5 Documentation + demo | ⏳ |
