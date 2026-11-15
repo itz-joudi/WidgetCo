@@ -1,0 +1,37 @@
+# WidgetCo Online Store: Cloud Databases PoC
+
+Proof of concept for the *Cloud Databases* course (Assignment I). A C# Web API plus 3 Azure Functions (isolated worker, .NET 10) with a polyglot cloud data tier: Azure SQL, Blob, Table, Queue Storage and Cosmos DB.
+
+- Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) *(M5)*
+- Data design, partition keys and RU measurements: [docs/DATA-DESIGN.md](docs/DATA-DESIGN.md) *(M5)*
+- Project brief for AI assistants: [AGENTS.md](AGENTS.md)
+
+## Prerequisites
+
+- .NET 10 SDK (pinned in `global.json`)
+- Docker Desktop (Linux containers)
+- Azure Functions Core Tools v4 (`func`)
+- Azure CLI (`az`) for deployment
+
+## Run locally
+
+```powershell
+copy .env.example .env                                           # then set a strong SA_PASSWORD
+copy src\WidgetCo.Functions\local.settings.example.json src\WidgetCo.Functions\local.settings.json
+docker compose up -d                                             # Azurite, SQL Server, Cosmos emulator
+dotnet build
+dotnet test
+```
+
+In VS Code: **Terminal → Run Task → "run all (API + Functions)"**, or the **"API + Functions"** debug configuration.
+
+## Status
+
+| Milestone | Status |
+|---|---|
+| M0 Scaffolding | ✅ |
+| M1 Domain + Application + unit tests | ⏳ |
+| M2 Infrastructure + API | ⏳ |
+| M3 Azure Functions | ⏳ |
+| M4 Azure deployment + RU measurements | ⏳ |
+| M5 Documentation + demo | ⏳ |

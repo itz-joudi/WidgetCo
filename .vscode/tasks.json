@@ -1,0 +1,50 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "${workspaceFolder}/WidgetCo.slnx"],
+      "problemMatcher": "$msCompile",
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "test",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["test", "${workspaceFolder}/WidgetCo.slnx"],
+      "problemMatcher": "$msCompile",
+      "group": { "kind": "test", "isDefault": true }
+    },
+    {
+      "label": "emulators: up",
+      "type": "shell",
+      "command": "docker compose up -d",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "functions: host start",
+      "type": "shell",
+      "command": "func host start",
+      "options": { "cwd": "${workspaceFolder}/src/WidgetCo.Functions" },
+      "dependsOn": "build",
+      "isBackground": true,
+      "problemMatcher": "$func-dotnet-watch"
+    },
+    {
+      "label": "api: run",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["run", "--project", "${workspaceFolder}/src/WidgetCo.Api", "--launch-profile", "https"],
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "run all (API + Functions)",
+      "dependsOn": ["api: run", "functions: host start"],
+      "problemMatcher": []
+    }
+  ]
+}

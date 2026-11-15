@@ -1,0 +1,29 @@
+# Local emulators for development. Start with:  docker compose up -d
+# Real Azure resources are created later with infra/main.bicep (M4).
+services:
+  # Blob (product images), Queue (CQRS write side) and Table (users) storage.
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite
+    command: azurite --blobHost 0.0.0.0 --queueHost 0.0.0.0 --tableHost 0.0.0.0 --location /data --loose --skipApiVersionCheck
+    ports: ["10000:10000", "10001:10001", "10002:10002"]
+    volumes: ["azurite-data:/data"]
+
+  # Product catalog (Azure SQL Database in the cloud).
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${SA_PASSWORD:?Set SA_PASSWORD in .env (see .env.example)}
+    ports: ["1433:1433"]
+    volumes: ["sql-data:/var/opt/mssql"]
+
+  # Cosmos DB for NoSQL (orders, read model, reviews). HTTPS because the .NET SDK does not support HTTP mode.
+  # Data Explorer: http://localhost:1234
+  cosmos:
+    image: mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-latest
+    command: ["--protocol", "https"]
+    ports: ["8081:8081", "1234:1234"]
+
+volumes:
+  azurite-data:
+  sql-data:

@@ -1,0 +1,31 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "API (debug)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/WidgetCo.Api/bin/Debug/net10.0/WidgetCo.Api.dll",
+      "cwd": "${workspaceFolder}/src/WidgetCo.Api",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "https://localhost:7038;http://localhost:5276"
+      }
+    },
+    {
+      "name": "Functions (attach)",
+      "type": "coreclr",
+      "request": "attach",
+      "processId": "${command:azureFunctions.pickProcess}",
+      "preLaunchTask": "functions: host start"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "API + Functions",
+      "configurations": ["API (debug)", "Functions (attach)"],
+      "stopAll": true
+    }
+  ]
+}

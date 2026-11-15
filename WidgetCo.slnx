@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WidgetCo.Api/WidgetCo.Api.csproj" Id="23cd2944-fe73-4959-8297-6b3c1cac58ba" />
+    <Project Path="src/WidgetCo.Application/WidgetCo.Application.csproj" Id="4f94683a-268c-46f4-9d62-a1d9f2462dc0" />
+    <Project Path="src/WidgetCo.Domain/WidgetCo.Domain.csproj" Id="04540ed9-b1f7-4333-8d09-16df583bb6ca" />
+    <Project Path="src/WidgetCo.Functions/WidgetCo.Functions.csproj" Id="0dffbc76-d44f-4500-bfe5-4602116a2469" />
+    <Project Path="src/WidgetCo.Infrastructure/WidgetCo.Infrastructure.csproj" Id="5fb93b79-7395-4809-8eae-dc9a702dd105" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/WidgetCo.Api.Tests/WidgetCo.Api.Tests.csproj" Id="e37d8987-33fb-410e-98f0-bca26b006135" />
+    <Project Path="tests/WidgetCo.Application.Tests/WidgetCo.Application.Tests.csproj" Id="52a62d9a-de93-48ac-9407-c2682818fa37" />
+    <Project Path="tests/WidgetCo.Domain.Tests/WidgetCo.Domain.Tests.csproj" Id="7309f76a-0756-45d5-8bcc-dc6e8823ed15" />
+    <Project Path="tests/WidgetCo.Functions.Tests/WidgetCo.Functions.Tests.csproj" Id="98a3ee52-996f-4a05-8679-3e9f1e194f78" />
+  </Folder>
+</Solution>
