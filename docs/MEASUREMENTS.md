@@ -57,7 +57,7 @@ Client side (from the Netherlands to Italy North, 20 sequential orders, warm): p
 ## 4. Other checks on Azure
 
 - Continuation-token paging works on real Cosmos (page 1: 2 items + token, page 2: 2 items + token). The local
-  emulator ignores `MaxItemCount`, see AGENTS.md C20.
+  emulator ignores `MaxItemCount` (it returns every item without a token), so paging can only be verified on Azure.
 - Image links are **user-delegation SAS** (`skoid=` in the URL, signed through Entra ID, no account key exists);
   download with SAS 200, without SAS refused.
 - Second shipment of the same order: 409. Metrics endpoint: 21 orders, avg 0.39 min (shipped right after placing).
