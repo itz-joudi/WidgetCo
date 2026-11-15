@@ -1,0 +1,119 @@
+###############################################################################################
+# WidgetCo demo scenario. Run the requests IN ORDER (VS Code "REST Client" extension:
+# click "Send Request" above each one). Named requests (# @name) feed ids into later requests.
+#
+# Local:  API on http://localhost:5276, Functions host running (task "run all (API + Functions)").
+# Azure:  change @baseUrl to the App Service URL (M4).
+###############################################################################################
+
+@baseUrl = http://localhost:5276
+@widgetPro = 31a6b8a4-0f91-4d0e-b51d-596f2ba1c9ac
+@chargingCable = cb57b786-e7f3-40ef-b9b7-34476d96777d
+@discontinued = dac16e2a-3668-4ff3-a19a-22df211ba5d1
+
+### 1. Browse the catalog (Azure SQL, covering index, paged, 30 s cache)
+GET {{baseUrl}}/api/products?categoryId=1&page=1&pageSize=5
+
+### 2. Product details (SQL) with short-lived SAS image URLs (Blob)
+# @name product
+GET {{baseUrl}}/api/products/{{widgetPro}}
+
+### 3. Upload a product image (Blob for bytes, SQL for metadata). Put any small png next to this file.
+POST {{baseUrl}}/api/products/{{widgetPro}}/images
+Content-Type: multipart/form-data; boundary=WidgetBoundary
+
+--WidgetBoundary
+Content-Disposition: form-data; name="file"; filename="widget.png"
+Content-Type: image/png
+
+< ./docs/demo/widget.png
+--WidgetBoundary--
+
+### 4. Update the product with optimistic concurrency (send the version from request 2)
+PUT {{baseUrl}}/api/products/{{widgetPro}}
+Content-Type: application/json
+
+{
+  "name": "Widget Pro",
+  "description": "Now even better",
+  "specifications": { "Weight": "250 g", "Colour": "Graphite" },
+  "price": 19.95,
+  "isActive": true,
+  "version": "{{product.response.body.$.version}}"
+}
+
+### 5. Run request 4 AGAIN with the same (now stale) version -> 409 Concurrency conflict
+
+### 6. Register a customer (Table Storage, PartitionKey = userId)
+# @name user
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+
+{
+  "displayName": "Jan Jansen",
+  "email": "jan@example.com",
+  "address": { "street": "Bijdorplaan 15", "city": "Haarlem", "postalCode": "2015CE", "country": "NL" }
+}
+
+### 7. Get the customer (Table point query)
+GET {{baseUrl}}/api/users/{{user.response.body.$.id}}
+
+### 8. PLACE AN ORDER: validated, priced server-side, put on the 'orders-place' queue -> 202 Accepted in milliseconds
+# @name order
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": "{{user.response.body.$.id}}",
+  "items": [
+    { "productId": "{{widgetPro}}", "quantity": 2 },
+    { "productId": "{{chargingCable}}", "quantity": 1 }
+  ]
+}
+
+### 9. Get the order (Cosmos point read). 404 for a moment = still in the queue; 200 once ProcessPlaceOrder ran.
+GET {{baseUrl}}/api/customers/{{user.response.body.$.id}}/orders/{{order.response.body.$.orderId}}
+
+### 10. All orders of the customer (single-partition query, newest first)
+GET {{baseUrl}}/api/customers/{{user.response.body.$.id}}/orders?pageSize=10
+
+### 11. SHIP the order -> 'orders-ship' queue -> ProcessShipOrder sets shippedDate (ETag concurrency)
+POST {{baseUrl}}/api/customers/{{user.response.body.$.id}}/orders/{{order.response.body.$.orderId}}/ship
+
+### 12. Ship again -> 409 (already shipped)
+POST {{baseUrl}}/api/customers/{{user.response.body.$.id}}/orders/{{order.response.body.$.orderId}}/ship
+
+### 13. The "order processed" METRIC from the read model (built by the change-feed Function)
+GET {{baseUrl}}/api/metrics/order-processing?from={{$datetime "YYYY-MM-DD" -1 d}}&to={{$datetime "YYYY-MM-DD" 1 d}}
+
+### 14. Post an anonymous review (Cosmos 'reviews', pk /productId)
+POST {{baseUrl}}/api/products/{{widgetPro}}/reviews
+Content-Type: application/json
+
+{ "rating": 5, "title": "Love it", "body": "Best widget I ever had.", "alias": "WidgetFan" }
+
+### 15. Reviews of the product (single-partition, continuation-token paging)
+GET {{baseUrl}}/api/products/{{widgetPro}}/reviews?pageSize=10
+
+############################## Business rules and validation ##############################
+
+### 16. Inactive product -> 422 Business rule violated
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{ "customerId": "{{user.response.body.$.id}}", "items": [ { "productId": "{{discontinued}}", "quantity": 1 } ] }
+
+### 17. Invalid quantity -> 400 with field errors
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{ "customerId": "{{user.response.body.$.id}}", "items": [ { "productId": "{{widgetPro}}", "quantity": 0 } ] }
+
+### 18. Review containing an e-mail address -> 400 (anonymity protection)
+POST {{baseUrl}}/api/products/{{widgetPro}}/reviews
+Content-Type: application/json
+
+{ "rating": 4, "body": "Questions? Mail me at jan@example.com" }
+
+### 19. Metrics range longer than 31 days -> 400
+GET {{baseUrl}}/api/metrics/order-processing?from=2026-01-01&to=2026-03-01
