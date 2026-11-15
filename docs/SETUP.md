@@ -1,6 +1,10 @@
 # Setup Guide: Visual Studio 2026
 ### WidgetCo Online Store PoC, starting from a Blank Solution
 
+> **Historical document.** This is the original guide used to create the empty solution in Visual Studio.
+> The project has since moved on (VS Code, .NET 10 isolated Functions, a different Cosmos emulator setup).
+> For running the project today, follow the [README](../README.md) instead.
+
 Work through the steps **in order**. Each step ends with a ✅ check. Don't move on until the check passes.
 
 When you reach the end, milestone **M0** from the AI brief is done.

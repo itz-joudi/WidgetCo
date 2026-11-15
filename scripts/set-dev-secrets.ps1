@@ -19,3 +19,10 @@ $cosmos = "AccountEndpoint=https://localhost:8081/;AccountKey=$emulatorKey;"
 dotnet user-secrets set 'Sql:ConnectionString' $sql --project $api | Out-Null
 dotnet user-secrets set 'Cosmos:ConnectionString' $cosmos --project $api | Out-Null
 Write-Host 'User-secrets set for WidgetCo.Api (Sql:ConnectionString, Cosmos:ConnectionString).'
+
+# Functions read their settings from local.settings.json (git-ignored): generate it from the example.
+$functions = Join-Path $root 'src/WidgetCo.Functions'
+$example = Get-Content (Join-Path $functions 'local.settings.example.json') -Raw
+$settings = $example -replace '<public Cosmos emulator key, see scripts/set-dev-secrets.ps1>', $emulatorKey
+Set-Content -Path (Join-Path $functions 'local.settings.json') -Value $settings -Encoding utf8
+Write-Host 'Generated src/WidgetCo.Functions/local.settings.json (git-ignored).'
