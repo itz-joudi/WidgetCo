@@ -30,7 +30,7 @@ In VS Code: **Terminal → Run Task → "run all (API + Functions)"**, or the **
 | Milestone | Status |
 |---|---|
 | M0 Scaffolding | ✅ |
-| M1 Domain + Application + unit tests | ⏳ |
+| M1 Domain + Application + unit tests (117 tests) | ✅ |
 | M2 Infrastructure + API | ⏳ |
 | M3 Azure Functions | ⏳ |
 | M4 Azure deployment + RU measurements | ⏳ |
